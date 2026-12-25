@@ -456,7 +456,7 @@ function detectBrowserLocale() {
 }
 
 const savedLanguage = localStorage.getItem('lang');
-let languagePreference = localeOptions.includes(savedLanguage) ? savedLanguage : 'auto';
+let languagePreference = localeOptions.includes(savedLanguage) ? savedLanguage : 'zh-CN';
 let currentLang = languagePreference === 'auto' ? detectBrowserLocale() : languagePreference;
 let currentUsageData = null;
 let currentMonthlyData = null;
@@ -797,6 +797,7 @@ function updateLanguageUI() {
 }
 
 let startupSyncKnownRevision = null;
+let startupSyncWasPending = false;
 let startupSyncRefreshInFlight = false;
 
 async function refreshDashboardAfterSyncAdvance() {
@@ -854,9 +855,12 @@ async function loadAppVersion() {
       buildDateElement.hidden = false;
     }
 
-    if (typeof payload.data_revision === 'number') {
+    if (typeof payload.data_revision === 'number' && !payload.syncing) {
       if (startupSyncKnownRevision === null) {
         startupSyncKnownRevision = payload.data_revision;
+        if (payload.initial_sync_completed && startupSyncWasPending) {
+          await refreshDashboardAfterSyncAdvance();
+        }
       } else if (payload.data_revision > startupSyncKnownRevision) {
         startupSyncKnownRevision = payload.data_revision;
         await refreshDashboardAfterSyncAdvance();
@@ -864,12 +868,18 @@ async function loadAppVersion() {
     }
 
     if (payload.syncing || payload.initial_sync_completed === false) {
+      startupSyncWasPending = true;
       window.setTimeout(() => {
         void loadAppVersion();
       }, 2000);
+    } else {
+      const halfHour = 30 * 60 * 1000;
+      const untilNextCheck = halfHour - (Date.now() % halfHour) + 3000;
+      window.setTimeout(loadAppVersion, untilNextCheck);
     }
   } catch (error) {
     console.error('無法載入應用程式版本', error);
+    window.setTimeout(loadAppVersion, 60000);
   }
 }
 

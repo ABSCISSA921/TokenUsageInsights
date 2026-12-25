@@ -166,6 +166,29 @@ impl UsageSyncTask {
     }
 }
 
+// Local dashboard: share one lock between the scheduled and manual scans.
+static USAGE_SYNC_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+const HALF_HOUR_MS: i64 = 30 * 60 * 1000;
+
+fn next_sync_ms(now_ms: i64) -> i64 {
+    now_ms + HALF_HOUR_MS - now_ms.rem_euclid(HALF_HOUR_MS)
+}
+
+async fn wait_for_next_sync() {
+    // Shanghai's :00 and :30 are aligned with UTC half hours. Check the wall
+    // clock after suspend instead of replaying every missed scan.
+    let started = chrono::Utc::now().timestamp_millis();
+    let due = next_sync_ms(started);
+    loop {
+        let now = chrono::Utc::now().timestamp_millis();
+        if now >= due || now < started {
+            return;
+        }
+        let delay = (due - now).min(60_000) as u64;
+        tokio::time::sleep(std::time::Duration::from_millis(delay)).await;
+    }
+}
+
 fn spawn_usage_sync_task() -> UsageSyncTask {
     let (shutdown_tx, mut shutdown_rx) = tokio::sync::watch::channel(false);
     let handle = tokio::spawn(async move {
@@ -180,6 +203,7 @@ fn spawn_usage_sync_task() -> UsageSyncTask {
             let cancel_rx = shutdown_rx.clone();
             db::set_sync_in_progress(true);
             let sync_res = tokio::task::spawn_blocking(move || {
+                let _guard = USAGE_SYNC_LOCK.blocking_lock();
                 let mut conn = db::get_db_conn()?;
                 if should_migrate {
                     db::migrate_old_databases(&mut conn)?;
@@ -216,9 +240,9 @@ fn spawn_usage_sync_task() -> UsageSyncTask {
 
             migrate_legacy_databases = false;
 
-            // 以可取消的等待取代固定睡眠，停機時可立即結束迴圈而不必等滿 5 秒
+            // 每小時整點、半點同步，等待期間仍可立即停止服務。
             let stop_requested = tokio::select! {
-                _ = tokio::time::sleep(std::time::Duration::from_secs(5)) => false,
+                _ = wait_for_next_sync() => false,
                 changed = shutdown_rx.changed() => changed.is_err() || *shutdown_rx.borrow(),
             };
             if stop_requested {
@@ -724,6 +748,15 @@ mod tests {
     use tower::ServiceExt;
 
     use super::*;
+
+    #[test]
+    fn local_sync_waits_for_the_next_wall_clock_boundary() {
+        assert_eq!(next_sync_ms(0), 1_800_000);
+        assert_eq!(next_sync_ms(1_799_999), 1_800_000);
+        assert_eq!(next_sync_ms(1_800_000), 3_600_000);
+        assert_eq!(next_sync_ms(86_399_999), 86_400_000);
+        assert_eq!(next_sync_ms(86_400_000), 88_200_000);
+    }
 
     #[tokio::test]
     async fn usage_sync_task_shutdown_waits_for_inflight_sync() {

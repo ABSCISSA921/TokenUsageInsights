@@ -80,7 +80,15 @@ pub async fn trigger_manual_sync(Path(assistant): Path<String>) -> impl IntoResp
             .into_response();
     }
 
-    let sync_res = tokio::task::spawn_blocking(|| {
+    let Ok(guard) = crate::USAGE_SYNC_LOCK.try_lock() else {
+        return (
+            StatusCode::CONFLICT,
+            Json(serde_json::json!({ "error": "同步進行中，請稍後再試。" })),
+        )
+            .into_response();
+    };
+    let sync_res = tokio::task::spawn_blocking(move || {
+        let _guard = guard;
         if let Ok(mut conn) = db::get_db_conn() {
             db::sync_usage_logs(&mut conn)?;
             if let Err(err) =
