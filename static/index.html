@@ -10,17 +10,13 @@
   <meta property="og:type" content="website">
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="/static/favicon-v2.ico">
-  <!-- Google Fonts: IBM Plex Sans & Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Prevent flash of theme mode -->
   <script>
-    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
   </script>
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="/static/styles.css?v=41">
+  <link rel="stylesheet" href="/static/styles.css?v=42">
   <!-- Chart.js for beautiful charts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Marked.js for rendering markdown response -->
@@ -30,17 +26,14 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skip_to_content">跳到主要內容</a>
-  <button id="sidebar-toggle-btn" class="sidebar-toggle-btn sidebar-edge-toggle" data-i18n-title="sidebar_toggle_collapse" title="收合側邊欄（快速鍵：⌘B / Ctrl+B）" aria-label="收合側邊欄（快速鍵：⌘B / Ctrl+B）">
-    <span class="toggle-icon"><span class="icon-glyph icon-chevron-left" aria-hidden="true"></span></span>
-  </button>
   <div class="app-container">
     <!-- Sidebar: Date selector & Overview Cards -->
     <aside class="app-sidebar">
       <div class="sidebar-scroll-area">
       <div class="brand">
-        <div class="logo"><img id="brand-logo-img" src="/static/favicon-v2.png" /></div>
+        <div class="logo"><img alt="" id="brand-logo-img" src="/static/favicon-v2.png" /></div>
         <div class="title-group">
-          <h1 data-i18n="brand_title">Token 戰情室</h1>
+          <h1>Token Insights</h1>
         </div>
         <button id="sidebar-close-btn" class="sidebar-close-btn" data-i18n-title="close" title="關閉側邊欄" aria-label="關閉側邊欄"><span class="icon-glyph icon-close" aria-hidden="true"></span></button>
       </div>
@@ -49,7 +42,7 @@
       <div class="sidebar-section agent-selector-section">
         <h3 data-i18n="select_assistant_label">Agent 類型</h3>
         <div class="assistant-badges-container" id="assistant-badges-container">
-          <button class="assistant-badge-btn assistant-all-btn" data-value="all" data-i18n-title="all_agents_badge_title" title="合併本機所有 Agent 的用量與費用" aria-label="合併本機所有 Agent 的用量與費用">
+          <button class="assistant-badge-btn assistant-all-btn active" data-value="all" data-i18n-title="all_agents_badge_title" title="合併本機所有 Agent 的用量與費用" aria-label="合併本機所有 Agent 的用量與費用">
             <span class="control-svg-icon assistant-all-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z" />
@@ -59,54 +52,74 @@
             </span>
             <span class="assistant-all-label" data-i18n="all_agents_label">全部 Agent</span>
           </button>
-          <button class="assistant-badge-btn active" data-value="antigravity" title="Antigravity" aria-label="Antigravity">
-            <img class="assistant-logo" src="/static/antigravity.webp" alt="Antigravity" />
-            <span class="agent-name-tooltip">Antigravity</span>
-          </button>
-          <button class="assistant-badge-btn" data-value="copilot" title="GitHub Copilot" aria-label="GitHub Copilot">
-            <img class="assistant-logo" src="/static/githubcopilot.webp" alt="Copilot" />
-            <span class="agent-name-tooltip">GitHub Copilot</span>
-          </button>
           <button class="assistant-badge-btn" data-value="codex" title="Codex" aria-label="Codex">
             <img class="assistant-logo" src="/static/codex.webp" alt="Codex" />
-            <span class="agent-name-tooltip">Codex</span>
+            <span>Codex</span>
           </button>
-          <button class="assistant-badge-btn" data-value="claude" title="Claude Code" aria-label="Claude Code">
-            <img class="assistant-logo" src="/static/claude-code-logo.svg" alt="Claude Code" />
-            <span class="agent-name-tooltip">Claude Code</span>
+          <button class="assistant-badge-btn" data-value="antigravity" title="Antigravity" aria-label="Antigravity">
+            <img class="assistant-logo" src="/static/antigravity.webp" alt="Antigravity" />
+            <span>Antigravity</span>
           </button>
-          <button class="assistant-badge-btn" data-value="cursor" title="Cursor" aria-label="Cursor">
-            <img class="assistant-logo" src="/static/cursor-logo.svg" alt="Cursor" />
-            <span class="agent-name-tooltip">Cursor</span>
-          </button>
-          <button class="assistant-badge-btn" data-value="grok" title="Grok Build" aria-label="Grok Build">
-            <img class="assistant-logo" src="/static/grok-logo.svg" alt="Grok Build" />
-            <span class="agent-name-tooltip">Grok Build</span>
-          </button>
-          <button class="assistant-badge-btn" data-value="pi" title="Pi Coding Agent" aria-label="Pi Coding Agent">
-            <img class="assistant-logo" src="/static/pi-logo.svg" alt="Pi Coding Agent" />
-            <span class="agent-name-tooltip">Pi Coding Agent</span>
-          </button>
-          <button class="assistant-badge-btn" data-value="omp" title="OMP" aria-label="OMP">
-            <img class="assistant-logo" src="/static/omp-logo.svg" alt="OMP" />
-            <span class="agent-name-tooltip">OMP</span>
-          </button>
-          <button class="assistant-badge-btn" data-value="muse" title="Muse" aria-label="Muse">
-            <img class="assistant-logo" src="/static/favicon-v2.png" alt="Muse" />
-            <span class="agent-name-tooltip">Muse</span>
-          </button>
-          <button class="assistant-badge-btn" data-value="mcode" title="MiniMax Code" aria-label="MiniMax Code">
-            <img class="assistant-logo" src="/static/mcode-logo.svg" alt="MiniMax Code" />
-            <span class="agent-name-tooltip">MiniMax Code</span>
-          </button>
+          <details id="other-agents">
+            <summary data-i18n="other_agents">其他工具</summary>
+            <button class="assistant-badge-btn" data-value="copilot" title="GitHub Copilot" aria-label="GitHub Copilot">
+              <img class="assistant-logo" src="/static/githubcopilot.webp" alt="Copilot" />
+              <span>GitHub Copilot</span>
+            </button>
+            <button class="assistant-badge-btn" data-value="claude" title="Claude Code" aria-label="Claude Code">
+              <img class="assistant-logo" src="/static/claude-code-logo.svg" alt="Claude Code" />
+              <span>Claude Code</span>
+            </button>
+            <button class="assistant-badge-btn" data-value="cursor" title="Cursor" aria-label="Cursor">
+              <img class="assistant-logo" src="/static/cursor-logo.svg" alt="Cursor" />
+              <span>Cursor</span>
+            </button>
+            <button class="assistant-badge-btn" data-value="grok" title="Grok Build" aria-label="Grok Build">
+              <img class="assistant-logo" src="/static/grok-logo.svg" alt="Grok Build" />
+              <span>Grok Build</span>
+            </button>
+            <button class="assistant-badge-btn" data-value="pi" title="Pi Coding Agent" aria-label="Pi Coding Agent">
+              <img class="assistant-logo" src="/static/pi-logo.svg" alt="Pi Coding Agent" />
+              <span>Pi Coding Agent</span>
+            </button>
+            <button class="assistant-badge-btn" data-value="omp" title="OMP" aria-label="OMP">
+              <img class="assistant-logo" src="/static/omp-logo.svg" alt="OMP" />
+              <span>OMP</span>
+            </button>
+            <button class="assistant-badge-btn" data-value="muse" title="Muse" aria-label="Muse">
+              <img class="assistant-logo" src="/static/favicon-v2.png" alt="Muse" />
+              <span>Muse</span>
+            </button>
+            <button class="assistant-badge-btn" data-value="mcode" title="MiniMax Code" aria-label="MiniMax Code">
+              <img class="assistant-logo" src="/static/mcode-logo.svg" alt="MiniMax Code" />
+              <span>MiniMax Code</span>
+            </button>
+          </details>
         </div>
       </div>
 
       <div class="period-switcher" id="period-switcher" role="group" aria-label="統計期間" data-i18n-aria-label="period_switcher_label">
-        <button type="button" id="tab-btn-daily" data-period="daily" aria-pressed="true" data-i18n="tab_daily">每日</button>
-        <button type="button" id="tab-btn-monthly" data-period="monthly" aria-pressed="false" data-i18n="tab_monthly">月度</button>
-        <button type="button" id="tab-btn-yearly" data-period="yearly" aria-pressed="false" data-i18n="tab_yearly">年度</button>
-        <button type="button" id="tab-btn-range" data-period="range" aria-pressed="false" data-i18n="tab_range">區間</button>
+        <h3 data-i18n="period_switcher_label">統計期間</h3>
+        <button type="button" id="tab-btn-daily" data-period="daily" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v6l4 2 M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"/></svg>
+          <span data-i18n="tab_daily">每日</span>
+        </button>
+        <button type="button" id="tab-btn-week" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4z M4 10h16 M8 3v4m8-4v4M8 14h8"/></svg>
+          <span data-i18n="recent_week">近 7 天</span>
+        </button>
+        <button type="button" id="tab-btn-monthly" data-period="monthly" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4z M4 10h16 M8 3v4m8-4v4M8 13h.1m3.9 0h.1m3.9 0h.1M8 16h.1m3.9 0h.1m3.9 0h.1"/></svg>
+          <span data-i18n="tab_monthly">月度</span>
+        </button>
+        <button type="button" id="tab-btn-yearly" data-period="yearly" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z"/></svg>
+          <span data-i18n="tab_yearly">年度</span>
+        </button>
+        <button type="button" id="tab-btn-range" data-period="range" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>
+          <span data-i18n="tab_range">區間</span>
+        </button>
       </div>
 
       <!-- Section 1: Daily Selector (for daily tab) -->
@@ -331,6 +344,7 @@
       </div>
       </div>
       <footer class="sidebar-version">
+        <div class="local-scope" data-i18n="env_scope" hidden></div>
         <span class="sr-only">應用程式版本</span>
         <span id="app-version">v—</span> <time id="app-build-date" hidden></time>
       </footer>
@@ -339,18 +353,24 @@
     <!-- Main Content Area -->
     <main class="app-main" id="main-content">
       <header class="main-header">
-        <div class="header-title-container" style="display: flex; align-items: center; gap: 16px;">
-          <div class="header-info">
-            <h2 id="current-date-title">
-              <span class="title-text" data-i18n="select_date_prompt">請選擇日期以載入數據</span>
-            </h2>
-            <p class="description" data-i18n="header_description">一站式監控與分析您本地終端 AI Agent 的 Token 消耗與會話詳細數據</p>
+        <button id="sidebar-toggle-btn" class="icon-btn" type="button" data-i18n-title="sidebar_toggle_collapse">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 4v16M5 8h2m-2 4h2m-2 4h2"/>
+          </svg>
+        </button>
+        <h2 data-i18n="overview_title">用量概覽</h2>
+        <span class="sr-only" data-i18n="header_description"></span>
+        <div class="date-pill">
+          <span class="icon-glyph icon-calendar" aria-hidden="true"></span>
+          <div id="current-date-title">
+            <span class="title-text" data-i18n="select_date_prompt">請選擇日期以載入數據</span>
           </div>
         </div>
-        <div class="header-controls" style="display: flex; align-items: center; gap: 10px;">
+        <div class="header-controls">
+          <button id="theme-toggle-btn" class="icon-btn" type="button" data-i18n-title="theme_toggle_title_light"></button>
           <button
             id="btn-global-search"
-            class="icon-btn has-tooltip"
+            class="icon-btn"
             type="button"
             data-i18n-title="global_search_btn_title"
             title="全域搜尋對話內容（⌘K / Ctrl+K）"
@@ -368,7 +388,7 @@
           <div class="header-more-wrapper">
             <button
               id="btn-header-more"
-              class="icon-btn has-tooltip"
+              class="icon-btn"
               type="button"
               aria-haspopup="menu"
               aria-expanded="false"
@@ -430,10 +450,6 @@
 
               <div class="header-menu-group">
                 <div class="header-menu-group-label" data-i18n="header_menu_group_preferences">外觀與語言</div>
-                <button id="theme-toggle-btn" class="header-menu-item" role="menuitem" type="button" data-i18n-title="theme_toggle_title_dark" title="切換主題" aria-label="切換主題">
-                  <span class="header-menu-item-icon" id="theme-toggle-icon" aria-hidden="true"><span class="icon-glyph icon-theme"></span></span>
-                  <span class="header-menu-item-label" id="theme-toggle-label">切換主題</span>
-                </button>
                 <div class="header-menu-select-row">
                   <label class="header-menu-select-label" for="lang-select">
                     <span class="header-menu-item-icon" aria-hidden="true">
@@ -481,6 +497,26 @@
         </div>
       </header>
 
+      <section id="environments" class="glass-card" hidden>
+        <div class="env-toolbar">
+          <h3><button type="button" aria-expanded="true" aria-controls="env-content" data-i18n="env_title">環境用量佔比</button></h3>
+          <label><span data-i18n="env_history">全部歷史</span><input id="env-all" type="checkbox" role="switch"></label>
+          <label><span data-i18n="env_containers">僅獨立容器</span><input id="env-containers" type="checkbox" role="switch"></label>
+        </div>
+        <div id="env-content">
+          <div id="env-bar" aria-hidden="true"></div>
+          <template id="env-row">
+            <details>
+              <summary><span class="env-name"></span><span class="env-tokens"></span><span class="env-share"></span></summary>
+              <dl></dl>
+            </details>
+          </template>
+          <div id="env-rows"></div>
+          <div id="env-idle"></div>
+          <footer><span id="env-time" role="status"></span><span id="env-period"></span></footer>
+        </div>
+      </section>
+
       <!-- Empty State Placeholder -->
       <div id="empty-state-container" class="hidden"></div>
 
@@ -497,17 +533,62 @@
       <!-- Daily View Container -->
       <div id="daily-view-container">
 
-        <!-- Dashboard Grid: Statistics & Charts -->
-        <section class="dashboard-grid">
-          <!-- Metric Cards -->
-          <div class="stat-card highlight">
-            <div class="card-icon"><span class="icon-glyph icon-total" aria-hidden="true"></span></div>
+        <section class="overview glass-card">
+          <div class="overview-total">
+            <div class="usage-ring" role="img"><span class="icon-glyph icon-total" aria-hidden="true"></span></div>
             <div class="stat-info">
-              <span class="label" data-i18n="total_tokens_label">總消耗 Token</span>
+              <span class="label" data-i18n="overview_tokens">Token 總量</span>
               <span class="value" id="stat-total-tokens">0</span>
             </div>
           </div>
+          <div class="stat-info">
+            <span class="label" data-i18n="cache_share">快取讀取佔比</span>
+            <span class="value cache-share">–</span>
+          </div>
+          <div class="stat-info">
+            <span class="label" data-i18n="estimated_cost_label">API 估算費用 (USD)</span>
+            <span class="value" id="stat-total-cost">$0.00</span>
+          </div>
+        </section>
 
+        <!-- Charts Section -->
+        <section class="charts-section">
+          <div class="chart-container daily-chart-container glass-card">
+            <div class="daily-chart-header">
+              <div class="daily-chart-heading">
+                <div class="daily-chart-title-row">
+                  <h3 id="daily-chart-title" data-i18n="chart_daily_kline_title">單日 Token K 線</h3>
+                  <span class="chart-experiment-badge" id="daily-chart-experiment-badge" data-i18n="chart_experimental">實驗性</span>
+                </div>
+                <p class="daily-chart-caption" id="daily-chart-caption" data-i18n="chart_kline_caption">K 棒由輸入、輸出與快取組成；空心棒代表無新增，藍色 MA5 線與坡度呈現平均燃燒速率。</p>
+              </div>
+              <button class="chart-mode-toggle" id="daily-chart-mode-toggle" type="button" role="switch" aria-checked="true">
+                <span class="chart-mode-option" data-chart-mode="trend" data-i18n="chart_mode_trend">趨勢</span>
+                <span class="chart-mode-option is-active" data-chart-mode="kline" data-i18n="chart_mode_kline">K 線</span>
+              </button>
+            </div>
+            <div class="daily-chart-market-summary" id="daily-chart-market-summary" aria-live="polite"></div>
+            <div class="canvas-wrapper">
+              <canvas id="tokenChart" role="img"></canvas>
+            </div>
+            <div class="chart-pan-navigator hidden" id="daily-chart-navigator">
+              <button class="chart-pan-button" id="daily-chart-pan-previous" type="button" aria-label="向較早時間移動">←</button>
+              <input class="chart-pan-range" id="daily-chart-range" type="range" min="0" max="0" value="0" step="1" aria-label="K 線可視時間範圍">
+              <button class="chart-pan-button" id="daily-chart-pan-next" type="button" aria-label="向較晚時間移動">→</button>
+              <span class="chart-pan-status" id="daily-chart-window-status" aria-live="polite"></span>
+            </div>
+            <div class="chart-interval-selector" id="daily-chart-intervals" role="group" aria-label="K 線時間刻度">
+              <button class="chart-interval-button" type="button" data-minutes="5">5min</button>
+              <button class="chart-interval-button" type="button" data-minutes="15">15min</button>
+              <button class="chart-interval-button" type="button" data-minutes="30">30min</button>
+              <button class="chart-interval-button is-active" type="button" data-minutes="60">1hr</button>
+              <button class="chart-interval-button" type="button" data-minutes="120">2hr</button>
+              <button class="chart-interval-button" type="button" data-minutes="240">4hr</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
           <div class="stat-card">
             <div class="card-icon"><span class="icon-glyph icon-input" aria-hidden="true"></span></div>
             <div class="stat-info">
@@ -531,14 +612,6 @@
             <div class="stat-info">
               <span class="label" id="stat-output-label" data-i18n="output_tokens_label">輸出 Token</span>
               <span class="value" id="stat-output-tokens">0</span>
-            </div>
-          </div>
-
-          <div class="stat-card highlight-gold">
-            <div class="card-icon"><span class="icon-glyph icon-cost" aria-hidden="true"></span></div>
-            <div class="stat-info">
-              <span class="label" data-i18n="estimated_cost_label">估算費用 (美金)</span>
-              <span class="value" id="stat-total-cost">$0.00</span>
             </div>
           </div>
         </section>
@@ -576,43 +649,6 @@
                 </tbody>
                 <tfoot id="daily-agent-share-foot"></tfoot>
               </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- Charts Section -->
-        <section class="charts-section">
-          <div class="chart-container daily-chart-container glass-card">
-            <div class="daily-chart-header">
-              <div class="daily-chart-heading">
-                <div class="daily-chart-title-row">
-                  <h3 id="daily-chart-title" data-i18n="chart_daily_kline_title">單日 Token K 線</h3>
-                  <span class="chart-experiment-badge" id="daily-chart-experiment-badge" data-i18n="chart_experimental">實驗性</span>
-                </div>
-                <p class="daily-chart-caption" id="daily-chart-caption" data-i18n="chart_kline_caption">K 棒由輸入、輸出與快取組成；空心棒代表無新增，藍色 MA5 線與坡度呈現平均燃燒速率。</p>
-              </div>
-              <button class="chart-mode-toggle" id="daily-chart-mode-toggle" type="button" role="switch" aria-checked="true">
-                <span class="chart-mode-option" data-chart-mode="trend" data-i18n="chart_mode_trend">趨勢</span>
-                <span class="chart-mode-option is-active" data-chart-mode="kline" data-i18n="chart_mode_kline">K 線</span>
-              </button>
-            </div>
-            <div class="daily-chart-market-summary" id="daily-chart-market-summary" aria-live="polite"></div>
-            <div class="canvas-wrapper">
-              <canvas id="tokenChart" role="img"></canvas>
-            </div>
-            <div class="chart-pan-navigator hidden" id="daily-chart-navigator">
-              <button class="chart-pan-button" id="daily-chart-pan-previous" type="button" aria-label="向較早時間移動">←</button>
-              <input class="chart-pan-range" id="daily-chart-range" type="range" min="0" max="0" value="0" step="1" aria-label="K 線可視時間範圍">
-              <button class="chart-pan-button" id="daily-chart-pan-next" type="button" aria-label="向較晚時間移動">→</button>
-              <span class="chart-pan-status" id="daily-chart-window-status" aria-live="polite"></span>
-            </div>
-            <div class="chart-interval-selector" id="daily-chart-intervals" role="group" aria-label="K 線時間刻度">
-              <button class="chart-interval-button" type="button" data-minutes="5">5min</button>
-              <button class="chart-interval-button" type="button" data-minutes="15">15min</button>
-              <button class="chart-interval-button" type="button" data-minutes="30">30min</button>
-              <button class="chart-interval-button is-active" type="button" data-minutes="60">1hr</button>
-              <button class="chart-interval-button" type="button" data-minutes="120">2hr</button>
-              <button class="chart-interval-button" type="button" data-minutes="240">4hr</button>
             </div>
           </div>
         </section>
@@ -712,15 +748,46 @@
       <!-- Monthly View Container (hidden by default) -->
       <div id="monthly-view-container" class="hidden">
         <!-- Monthly Metrics Grid -->
-        <section class="dashboard-grid">
-          <div class="stat-card highlight">
-            <div class="card-icon"><span class="icon-glyph icon-calendar" aria-hidden="true"></span></div>
+        <section class="overview glass-card">
+          <div class="overview-total">
+            <div class="usage-ring" role="img"><span class="icon-glyph icon-total" aria-hidden="true"></span></div>
             <div class="stat-info">
-              <span class="label" data-i18n="monthly_tokens_label">月總消耗 Token</span>
+              <span class="label" data-i18n="overview_tokens">Token 總量</span>
               <span class="value" id="monthly-stat-total-tokens">0</span>
             </div>
           </div>
+          <div class="stat-info">
+            <span class="label" data-i18n="cache_share">快取讀取佔比</span>
+            <span class="value cache-share">–</span>
+          </div>
+          <div class="stat-info">
+            <span class="label" data-i18n="estimated_cost_label">API 估算費用 (USD)</span>
+            <span class="value" id="monthly-stat-total-cost">$0.00</span>
+          </div>
+        </section>
 
+        <div class="glass-card agent-trend-card">
+          <div class="chart-title-row agent-trend-header">
+            <h3 data-i18n="agent_trend_title_monthly">用量趨勢</h3>
+            <div class="agent-metric-toggle">
+              <button type="button" data-agent-shape="bar" data-i18n-title="trend_bars" data-i18n-aria-label="trend_bars">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7h3v10H3zM9 3h3v14H9zM15 11h3v6h-3z"/></svg>
+              </button>
+              <button type="button" data-agent-shape="line" data-i18n-title="trend_line" data-i18n-aria-label="trend_line">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m2 15 5-7 5 3 6-8"/></svg>
+              </button>
+            </div>
+            <div class="agent-metric-toggle" role="group" data-i18n-aria-label="agent_trend_metric_label">
+              <button type="button" data-agent-metric="tokens" data-i18n="agent_trend_metric_tokens">Token</button>
+              <button type="button" data-agent-metric="cost" data-i18n="agent_trend_metric_cost">費用</button>
+            </div>
+          </div>
+          <div class="canvas-wrapper agent-trend-canvas">
+            <canvas id="monthlyAgentTrendChart" role="img" data-i18n-aria-label="agent_trend_chart_aria" aria-label="各工具用量趨勢"></canvas>
+          </div>
+        </div>
+
+        <section class="dashboard-grid">
           <div class="stat-card">
             <div class="card-icon"><span class="icon-glyph icon-input" aria-hidden="true"></span></div>
             <div class="stat-info">
@@ -745,14 +812,6 @@
               <span class="label" data-i18n="monthly_output_label">月輸出 Token</span>
               <span class="value" id="monthly-stat-output-tokens">0</span>
               <span class="sub-label" id="monthly-stat-output-pct" data-i18n="ratio_zero">佔比: 0%</span>
-            </div>
-          </div>
-
-          <div class="stat-card highlight-gold">
-            <div class="card-icon"><span class="icon-glyph icon-cost" aria-hidden="true"></span></div>
-            <div class="stat-info">
-              <span class="label" data-i18n="estimated_cost_label">估算費用 (美金)</span>
-              <span class="value" id="monthly-stat-total-cost">$0.00</span>
             </div>
           </div>
         </section>
@@ -790,18 +849,6 @@
                 </tbody>
                 <tfoot id="monthly-agent-share-foot"></tfoot>
               </table>
-            </div>
-          </div>
-          <div class="glass-card agent-trend-card">
-            <div class="chart-title-row agent-trend-header">
-              <h3 data-i18n="agent_trend_title_monthly">每日各 Agent 用量堆疊</h3>
-              <div class="agent-metric-toggle" role="group" data-i18n-aria-label="agent_trend_metric_label" aria-label="堆疊指標">
-                <button type="button" class="chart-interval-button is-active" data-agent-metric="cost" aria-pressed="true" data-i18n="agent_trend_metric_cost">費用</button>
-                <button type="button" class="chart-interval-button" data-agent-metric="tokens" aria-pressed="false" data-i18n="agent_trend_metric_tokens">Token</button>
-              </div>
-            </div>
-            <div class="canvas-wrapper agent-trend-canvas">
-              <canvas id="monthlyAgentTrendChart" role="img" data-i18n-aria-label="agent_trend_chart_aria" aria-label="各 Agent 用量堆疊長條圖"></canvas>
             </div>
           </div>
         </section>
@@ -908,16 +955,47 @@
       <!-- Yearly View Container (hidden by default) -->
       <div id="yearly-view-container" class="hidden">
         <!-- Yearly Metrics Grid -->
-        <section class="dashboard-grid">
-          <div class="stat-card highlight">
-            <div class="card-icon"><span class="icon-glyph icon-calendar" aria-hidden="true"></span></div>
+        <section class="overview glass-card">
+          <div class="overview-total">
+            <div class="usage-ring" role="img"><span class="icon-glyph icon-total" aria-hidden="true"></span></div>
             <div class="stat-info">
-              <span class="label" data-i18n="yearly_tokens_label">年總消耗 Token</span>
+              <span class="label" data-i18n="overview_tokens">Token 總量</span>
               <span class="value" id="yearly-stat-total-tokens">0</span>
               <span class="sub-label" id="yearly-stat-cache-read" data-i18n="cache_read_stat">快取讀取: -</span>
             </div>
           </div>
+          <div class="stat-info">
+            <span class="label" data-i18n="cache_share">快取讀取佔比</span>
+            <span class="value cache-share">–</span>
+          </div>
+          <div class="stat-info">
+            <span class="label" data-i18n="estimated_cost_label">API 估算費用 (USD)</span>
+            <span class="value" id="yearly-stat-total-cost">$0.00</span>
+          </div>
+        </section>
 
+        <div class="glass-card agent-trend-card">
+          <div class="chart-title-row agent-trend-header">
+            <h3 data-i18n="agent_trend_title_yearly">每月趨勢</h3>
+            <div class="agent-metric-toggle">
+              <button type="button" data-agent-shape="bar" data-i18n-title="trend_bars" data-i18n-aria-label="trend_bars">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M3 7h3v10H3zM9 3h3v14H9zM15 11h3v6h-3z"/></svg>
+              </button>
+              <button type="button" data-agent-shape="line" data-i18n-title="trend_line" data-i18n-aria-label="trend_line">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="m2 15 5-7 5 3 6-8"/></svg>
+              </button>
+            </div>
+            <div class="agent-metric-toggle" role="group" data-i18n-aria-label="agent_trend_metric_label">
+              <button type="button" data-agent-metric="tokens" data-i18n="agent_trend_metric_tokens">Token</button>
+              <button type="button" data-agent-metric="cost" data-i18n="agent_trend_metric_cost">費用</button>
+            </div>
+          </div>
+          <div class="canvas-wrapper agent-trend-canvas">
+            <canvas id="yearlyAgentTrendChart" role="img" data-i18n-aria-label="agent_trend_chart_aria" aria-label="各工具用量趨勢"></canvas>
+          </div>
+        </div>
+
+        <section class="dashboard-grid">
           <div class="stat-card">
             <div class="card-icon"><span class="icon-glyph icon-input" aria-hidden="true"></span></div>
             <div class="stat-info">
@@ -942,14 +1020,6 @@
               <span class="label" data-i18n="yearly_sessions_label">年總會話數</span>
               <span class="value" id="yearly-stat-sessions">0</span>
               <span class="sub-label" id="yearly-stat-requests" data-i18n="yearly_requests_zero">總請求: 0 次</span>
-            </div>
-          </div>
-
-          <div class="stat-card highlight-gold">
-            <div class="card-icon"><span class="icon-glyph icon-cost" aria-hidden="true"></span></div>
-            <div class="stat-info">
-              <span class="label" data-i18n="estimated_cost_label">估算費用 (美金)</span>
-              <span class="value" id="yearly-stat-total-cost">$0.00</span>
             </div>
           </div>
         </section>
@@ -987,18 +1057,6 @@
                 </tbody>
                 <tfoot id="yearly-agent-share-foot"></tfoot>
               </table>
-            </div>
-          </div>
-          <div class="glass-card agent-trend-card">
-            <div class="chart-title-row agent-trend-header">
-              <h3 data-i18n="agent_trend_title_yearly">每月各 Agent 用量堆疊</h3>
-              <div class="agent-metric-toggle" role="group" data-i18n-aria-label="agent_trend_metric_label" aria-label="堆疊指標">
-                <button type="button" class="chart-interval-button is-active" data-agent-metric="cost" aria-pressed="true" data-i18n="agent_trend_metric_cost">費用</button>
-                <button type="button" class="chart-interval-button" data-agent-metric="tokens" aria-pressed="false" data-i18n="agent_trend_metric_tokens">Token</button>
-              </div>
-            </div>
-            <div class="canvas-wrapper agent-trend-canvas">
-              <canvas id="yearlyAgentTrendChart" role="img" data-i18n-aria-label="agent_trend_chart_aria" aria-label="各 Agent 用量堆疊長條圖"></canvas>
             </div>
           </div>
         </section>
@@ -1712,6 +1770,6 @@ cd TokenUsageInsights</code></pre>
   <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
   <!-- Frontend Javascript logic -->
-  <script type="module" src="/static/app.js?v=85"></script>
+  <script type="module" src="/static/app.js?v=86"></script>
 </body>
 </html>

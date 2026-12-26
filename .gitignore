@@ -4,3 +4,6 @@ node_modules/
 npm/token-usage-insights-bin/
 token-usage-insights-*.tgz
 *.local.json
+
+# Optional local environment usage report
+/static/environments.json

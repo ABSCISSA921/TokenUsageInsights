@@ -1,4 +1,5 @@
-import i18n from './i18n.js?v=43';
+import i18n from './i18n.js?v=44';
+import { initEnvironmentPanel } from './environments.js?v=1';
 import {
   aggregateDailyTokenCandles,
   calculateCandleViewport,
@@ -36,8 +37,8 @@ let setupModalAssistant = null;
 let latestAllAgentSetupInfo = null;
 
 const chartPalette = {
-  tokenFill: 'rgba(47, 184, 197, 0.24)',
-  tokenStroke: '#2fb8c5',
+  tokenFill: 'rgba(68, 99, 255, 0.18)',
+  tokenStroke: '#5273f9',
   cacheFill: 'rgba(137, 151, 172, 0.62)',
   cacheStroke: '#8997ac',
   trendFill: 'rgba(246, 190, 79, 0.14)',
@@ -51,7 +52,7 @@ const chartPalette = {
   candleAverage: '#2d8cff',
 };
 
-const chartFontFamily = 'IBM Plex Sans';
+const chartFontFamily = 'system-ui, -apple-system, sans-serif';
 const SIDEBAR_STATE_STORAGE_KEY = 'sidebar_state';
 const DAILY_CHART_MODE_STORAGE_KEY = 'daily_chart_mode';
 const DAILY_CHART_INTERVAL_STORAGE_KEY = 'daily_chart_interval_minutes';
@@ -127,8 +128,7 @@ const assistantMeta = {
     alt: 'Antigravity',
     badgeStyle: 'background: rgba(47, 184, 197, 0.13); color: #2fb8c5; border: 1px solid rgba(47, 184, 197, 0.26); display: inline-flex; align-items: center;',
     senderName: 'ANTIGRAVITY',
-    highlightColor: '#2fb8c5',
-    nameHighlights: ['Antigravity'],
+    highlightColor: '#ff9148',
   },
   copilot: {
     logo: '/static/githubcopilot.webp',
@@ -138,7 +138,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(185, 43, 39, 0.15); color: #b92b27; border: 1px solid rgba(185, 43, 39, 0.3); display: inline-flex; align-items: center;',
     senderName: 'COPILOT',
     highlightColor: '#b92b27',
-    nameHighlights: ['GitHub Copilot'],
   },
   codex: {
     logo: '/static/codex.webp',
@@ -147,8 +146,7 @@ const assistantMeta = {
     alt: 'Codex',
     badgeStyle: 'background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); display: inline-flex; align-items: center;',
     senderName: 'CODEX',
-    highlightColor: '#10b981',
-    nameHighlights: ['Codex Desktop', 'Codex CLI'],
+    highlightColor: '#4562ff',
   },
   claude: {
     logo: '/static/claude-code-logo.svg',
@@ -158,7 +156,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(79, 126, 168, 0.15); color: #7aa7cf; border: 1px solid rgba(79, 126, 168, 0.3); display: inline-flex; align-items: center;',
     senderName: 'CLAUDE CODE',
     highlightColor: '#7aa7cf',
-    nameHighlights: ['Claude Code'],
   },
   cursor: {
     logo: '/static/cursor-logo.svg',
@@ -168,7 +165,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); display: inline-flex; align-items: center;',
     senderName: 'CURSOR',
     highlightColor: '#a78bfa',
-    nameHighlights: ['Cursor'],
   },
   grok: {
     logo: '/static/grok-logo.svg',
@@ -178,7 +174,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(239, 68, 68, 0.13); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.28); display: inline-flex; align-items: center;',
     senderName: 'GROK BUILD',
     highlightColor: '#f87171',
-    nameHighlights: ['Grok Build'],
   },
   pi: {
     logo: '/static/pi-logo.svg',
@@ -188,7 +183,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); display: inline-flex; align-items: center;',
     senderName: 'PI',
     highlightColor: '#818cf8',
-    nameHighlights: ['Pi coding agent', 'Pi Coding Agent'],
   },
   omp: {
     logo: '/static/omp-logo.svg',
@@ -198,7 +192,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(13, 148, 136, 0.15); color: #2dd4bf; border: 1px solid rgba(13, 148, 136, 0.3); display: inline-flex; align-items: center;',
     senderName: 'OMP',
     highlightColor: '#2dd4bf',
-    nameHighlights: ['OMP'],
   },
   muse: {
     logo: '/static/favicon-v2.png',
@@ -208,7 +201,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(0, 122, 255, 0.15); color: #3b82f6; border: 1px solid rgba(0, 122, 255, 0.3); display: inline-flex; align-items: center;',
     senderName: 'MUSE',
     highlightColor: '#3b82f6',
-    nameHighlights: ['Muse Code'],
   },
   mcode: {
     logo: '/static/mcode-logo.svg',
@@ -218,7 +210,6 @@ const assistantMeta = {
     badgeStyle: 'background: rgba(255, 107, 74, 0.15); color: #ff8a6b; border: 1px solid rgba(255, 107, 74, 0.3); display: inline-flex; align-items: center;',
     senderName: 'MINIMAX CODE',
     highlightColor: '#ff8a6b',
-    nameHighlights: ['MiniMax Code'],
   },
 };
 
@@ -334,16 +325,18 @@ function updateUrlParams() {
   }
 
   window.history.replaceState(null, '', url.toString());
+  environments?.render();
+  if (activeTab === 'range') updatePeriodButtons();
 }
 
 const urlParams = new URLSearchParams(window.location.search);
 const urlAgent = urlParams.get('agent');
 const savedAgent = isSelectableAssistant(urlAgent) ? urlAgent : getCookie('selected_agent');
-let currentAssistant = isSelectableAssistant(savedAgent) ? normalizeAssistant(savedAgent) : 'antigravity';
+let currentAssistant = isSelectableAssistant(savedAgent) ? normalizeAssistant(savedAgent) : ALL_ASSISTANTS;
 
 const urlTab = urlParams.get('tab');
 const savedTab = ['daily', 'monthly', 'yearly', 'range'].includes(urlTab) ? urlTab : getCookie('active_tab');
-let activeTab = ['daily', 'monthly', 'yearly', 'range'].includes(savedTab) ? savedTab : 'daily'; // 'daily' / 'monthly' / 'yearly' / 'range'
+let activeTab = ['daily', 'monthly', 'yearly', 'range'].includes(savedTab) ? savedTab : 'monthly'; // 'daily' / 'monthly' / 'yearly' / 'range'
 let isEmptyState = false;
 let currentChartSessions = [];
 let currentMonthlyBreakdown = [];
@@ -492,22 +485,6 @@ function t(key, assistant = currentAssistant) {
   return key;
 }
 
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-// Wraps the agent's product name (e.g. "GitHub Copilot", "Grok Build") inside
-// a translated string with a colored <span> so it stands out at a glance,
-// using each assistant's own brand color from assistantMeta.
-function highlightAgentName(text, assistant = currentAssistant) {
-  const meta = getAssistantMeta(assistant);
-  const terms = meta.nameHighlights;
-  const color = meta.highlightColor;
-  if (!text || !color || !terms || !terms.length) return text;
-  const pattern = new RegExp(terms.map(escapeRegExp).join('|'), 'g');
-  return text.replace(pattern, (match) => `<span class="agent-name-highlight" style="color: ${color};">${match}</span>`);
-}
-
 function iconMarkup(name, extraClass = '') {
   const classes = ['icon-glyph', `icon-${name}`, extraClass].filter(Boolean).join(' ');
   return `<span class="${classes}" aria-hidden="true"></span>`;
@@ -518,13 +495,23 @@ function cardIconMarkup(name, extraClass = '') {
   return `<div class="${classes}">${iconMarkup(name)}</div>`;
 }
 
-function setTitleMarkup(iconName, textHtml) {
-  const titleEl = document.getElementById('current-date-title');
-  if (titleEl) {
-    // iconName 為 'sync' 表示資料仍在載入，旋轉圖示置於日期右側以避免文字位移晃動
-    const spinner = iconName === 'sync' ? iconMarkup('sync', 'title-sync-icon') : '';
-    titleEl.innerHTML = `<span class="title-text">${textHtml}</span>${spinner}`;
-  }
+// Report keys and inclusive range endpoints are UTC dates, irrespective of browser time zone.
+function setTitleMarkup(iconName, key) {
+  const title = document.getElementById('current-date-title');
+  const [start, end] = String(key).split('~');
+  const options = { year: 'numeric', timeZone: 'UTC' };
+  if (start.length > 4) options.month = 'long';
+  if (start.length > 7) options.day = 'numeric';
+  const format = new Intl.DateTimeFormat(currentLang, options);
+  const from = new Date(start);
+  const to = end ? new Date(end) : from;
+  const label = document.createElement('span');
+  label.className = 'title-text';
+  label.textContent = Number.isNaN(+from) || Number.isNaN(+to) ? key
+    : end ? format.formatRange(from, to) : format.format(from);
+  title.replaceChildren(label);
+  title.title = `${key} · UTC`;
+  if (iconName === 'sync') title.insertAdjacentHTML('beforeend', iconMarkup('sync', 'title-sync-icon'));
 }
 
 function clearTitleSpinner() {
@@ -560,6 +547,7 @@ function showViewLoading(dim = true) {
 }
 
 function hideViewLoading() {
+  environments?.render();
   const overlay = document.getElementById('view-loading-overlay');
   if (overlay) overlay.classList.add('hidden');
   ['daily-view-container', 'monthly-view-container', 'yearly-view-container'].forEach(id => {
@@ -595,7 +583,6 @@ function syncSidebarToggleButton() {
 
   const isCollapsed = appContainer.classList.contains('sidebar-collapsed');
   const label = t(isCollapsed ? 'sidebar_toggle_open' : 'sidebar_toggle_collapse');
-  sidebarToggleBtn.classList.toggle('is-collapsed', isCollapsed);
   sidebarToggleBtn.title = label;
   sidebarToggleBtn.setAttribute('aria-label', label);
   sidebarToggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
@@ -726,13 +713,6 @@ function updateLanguageUI() {
     el.innerHTML = t(key);
   });
 
-  // The header subtitle mentions the active agent's product name; highlight
-  // it in that agent's own brand color so it's easy to spot at a glance.
-  const headerDescriptionEl = document.querySelector('[data-i18n="header_description"]');
-  if (headerDescriptionEl) {
-    headerDescriptionEl.innerHTML = highlightAgentName(t('header_description'));
-  }
-
   document.querySelectorAll('[data-i18n-title]').forEach(el => {
     const key = el.getAttribute('data-i18n-title');
     const label = t(key);
@@ -758,8 +738,9 @@ function updateLanguageUI() {
 
   // Specific dynamic text updates
   updateLanguageToggle();
+  environments?.render();
 
-  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const currentTheme = document.documentElement.dataset.theme;
   updateThemeButton(currentTheme);
 
   // Update dynamic placeholders/empty state if they are currently displayed
@@ -831,6 +812,8 @@ async function refreshDashboardAfterSyncAdvance() {
   }
 }
 
+let environments;
+
 async function loadAppVersion() {
   const versionElement = document.getElementById('app-version');
 
@@ -873,6 +856,7 @@ async function loadAppVersion() {
         void loadAppVersion();
       }, 2000);
     } else {
+      environments?.refresh();
       const halfHour = 30 * 60 * 1000;
       const untilNextCheck = halfHour - (Date.now() % halfHour) + 3000;
       window.setTimeout(loadAppVersion, untilNextCheck);
@@ -884,6 +868,9 @@ async function loadAppVersion() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (document.documentElement.hasAttribute('data-environments')) {
+    environments = initEnvironmentPanel({ t, formatNumber, formatSharePercent, getActiveViewContainer });
+  }
   void loadAppVersion();
   initApp();
 });
@@ -924,8 +911,6 @@ function initApp() {
       }
     });
   }
-
-  updatePeriodButtons();
 
   // Apply initial tab visibility based on restored activeTab
   const dailySelector = document.getElementById('daily-selector-section');
@@ -1593,8 +1578,12 @@ function initApp() {
 // Tab 切換邏輯
 // =========================================================================
 function updatePeriodButtons() {
+  const { start, end } = getRangeInputs();
+  const week = getRecentWeeksRange(1);
+  const isWeek = activeTab === 'range' && start === week.start && end === week.end;
+  document.getElementById('tab-btn-week').setAttribute('aria-pressed', String(isWeek));
   document.querySelectorAll('#period-switcher [data-period]').forEach(button => {
-    button.setAttribute('aria-pressed', String(button.dataset.period === activeTab));
+    button.setAttribute('aria-pressed', String(!isWeek && button.dataset.period === activeTab));
   });
 }
 
@@ -2218,6 +2207,7 @@ function activateAssistantWithoutReload(assistant) {
     );
   });
   currentAssistant = normalizedAssistant;
+  updateAssistantScopeUI();
   setCookie('selected_agent', currentAssistant);
   updateUrlParams();
   updateLanguageUI();
@@ -2575,7 +2565,7 @@ function showNoDataForMonth(month, assistant = currentAssistant) {
   if (yearlyView) yearlyView.classList.add('hidden');
 
   // 更新標題
-  setTitleMarkup('calendar', escapeHtml(month));
+  setTitleMarkup('calendar', month);
 }
 
 // 顯示「此 Agent 於當年無資料」的提示畫面
@@ -2716,7 +2706,7 @@ function renderMonthlyMetricValue(elementId, getValFn, formatFn, agentBreakdown,
 }
 
 // =========================================================================
-// 合併全部 Agent：用量分佈表、佔比條與依 Agent 堆疊的趨勢圖
+// 用量分佈表、佔比條與依 Agent 分組的趨勢圖
 // =========================================================================
 const AGENT_TREND_METRIC_STORAGE_KEY = 'agent_trend_metric';
 const AGENT_TREND_METRICS = ['cost', 'tokens'];
@@ -2725,7 +2715,8 @@ const AGENT_FALLBACK_COLOR = '#94a3b8';
 const agentTrendCharts = new Map();
 const agentTrendBreakdowns = new Map();
 const savedAgentTrendMetric = localStorage.getItem(AGENT_TREND_METRIC_STORAGE_KEY);
-let agentTrendMetric = AGENT_TREND_METRICS.includes(savedAgentTrendMetric) ? savedAgentTrendMetric : 'cost';
+let agentTrendMetric = AGENT_TREND_METRICS.includes(savedAgentTrendMetric) ? savedAgentTrendMetric : 'tokens';
+let agentTrendShape = localStorage.getItem('agent_trend_shape') === 'bar' ? 'bar' : 'line';
 
 // 匯出尚不支援自訂區間：在週/區間分頁隱藏匯出鈕，避免靜默匯出單日資料
 function updateExportButtonForTab() {
@@ -2745,11 +2736,14 @@ function updateAssistantScopeUI() {
   AGENT_SHARE_VIEWS.forEach(view => {
     document.getElementById(`${view}-agent-share-section`)?.classList.toggle('hidden', !isAll);
   });
-  if (!isAll) {
-    agentTrendCharts.forEach(chart => chart.destroy());
-    agentTrendCharts.clear();
-    agentTrendBreakdowns.clear();
-  }
+  document.querySelectorAll('.assistant-badge-btn').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.classList.contains('active')));
+  });
+  const otherAgents = document.getElementById('other-agents');
+  otherAgents.open = !!otherAgents.querySelector('.active');
+  agentTrendCharts.forEach(chart => chart.destroy());
+  agentTrendCharts.clear();
+  agentTrendBreakdowns.clear();
 }
 
 function colorWithAlpha(hexColor, alpha) {
@@ -2872,7 +2866,31 @@ function renderAgentShareStrip(strip, rows, totals) {
     </ul>`;
 }
 
-function renderAgentShareSection(viewKey, rows) {
+function renderUsageOverview(viewKey, rows, summary) {
+  const overview = document.querySelector(`#${viewKey}-view-container .overview`);
+  overview.querySelector('[id$="stat-total-cost"]').title = formatChartCostLabel(summary.total_cost_usd);
+  const cacheShare = overview.querySelector('.cache-share');
+  cacheShare.textContent = formatSharePercent(summary.total_cache_read_tokens, summary.total_tokens);
+  cacheShare.title = t('cache_read_percentage_formula')
+    .replace('{cacheRead}', formatNumber(summary.total_cache_read_tokens || 0))
+    .replace('{total}', formatNumber(summary.total_tokens))
+    .replace('{percent}', cacheShare.textContent);
+
+  const ring = overview.querySelector('.usage-ring');
+  const total = rows.reduce((sum, row) => sum + row.tokens, 0);
+  let offset = 0;
+  const segments = rows.filter(row => row.tokens > 0).map(row => {
+    const start = offset;
+    offset += 100 * row.tokens / total;
+    return `${getAgentColor(row.assistant)} ${start}% ${offset}%`;
+  });
+  ring.style.background = segments.length ? `conic-gradient(${segments.join(', ')})` : '';
+  ring.title = rows.map(row =>
+    `${getAssistantMeta(row.assistant).label} ${formatSharePercent(row.tokens, total)}`
+  ).join(' · ');
+  ring.setAttribute('aria-label', ring.title || t('agent_share_empty'));
+
+
   const section = document.getElementById(`${viewKey}-agent-share-section`);
   if (!section) return;
   if (!isAllAssistantsScope()) {
@@ -2951,20 +2969,12 @@ function formatAgentTrendValue(value) {
   return agentTrendMetric === 'cost' ? formatCost(value) : formatToken(value);
 }
 
-function updateAgentTrendMetricButtons() {
-  document.querySelectorAll('[data-agent-metric]').forEach(button => {
-    const isActive = button.dataset.agentMetric === agentTrendMetric;
+function updateAgentTrendButtons() {
+  document.querySelectorAll('[data-agent-metric], [data-agent-shape]').forEach(button => {
+    const isActive = button.dataset.agentMetric === agentTrendMetric || button.dataset.agentShape === agentTrendShape;
     button.classList.toggle('is-active', isActive);
     button.setAttribute('aria-pressed', String(isActive));
   });
-}
-
-function setAgentTrendMetric(metric) {
-  if (!AGENT_TREND_METRICS.includes(metric) || metric === agentTrendMetric) return;
-  agentTrendMetric = metric;
-  localStorage.setItem(AGENT_TREND_METRIC_STORAGE_KEY, metric);
-  updateAgentTrendMetricButtons();
-  agentTrendBreakdowns.forEach((breakdown, viewKey) => renderAgentTrendChart(viewKey, breakdown));
 }
 
 function initAgentShareControls() {
@@ -2976,10 +2986,22 @@ function initAgentShareControls() {
       if (row && tbody.contains(row)) openAssistantFromAllScope(row.dataset.assistant);
     });
   });
-  document.querySelectorAll('[data-agent-metric]').forEach(button => {
-    button.addEventListener('click', () => setAgentTrendMetric(button.dataset.agentMetric));
+  document.querySelectorAll('[data-agent-metric], [data-agent-shape]').forEach(button => {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      if (button.dataset.agentShape) {
+        agentTrendShape = button.dataset.agentShape;
+        localStorage.setItem('agent_trend_shape', agentTrendShape);
+      } else {
+        agentTrendMetric = button.dataset.agentMetric;
+        localStorage.setItem(AGENT_TREND_METRIC_STORAGE_KEY, agentTrendMetric);
+      }
+      updateAgentTrendButtons();
+      const view = activeTab === 'yearly' ? 'yearly' : 'monthly';
+      renderAgentTrendChart(view, agentTrendBreakdowns.get(view));
+    });
   });
-  updateAgentTrendMetricButtons();
+  updateAgentTrendButtons();
 }
 
 function renderAgentTrendChart(viewKey, breakdown) {
@@ -2990,7 +3012,7 @@ function renderAgentTrendChart(viewKey, breakdown) {
     .sort((left, right) => String(left[labelKey] || '').localeCompare(String(right[labelKey] || '')));
   agentTrendBreakdowns.set(viewKey, buckets);
   const canvas = document.getElementById(`${viewKey}AgentTrendChart`);
-  if (!canvas || typeof Chart === 'undefined' || !isAllAssistantsScope()) return;
+  if (!canvas || typeof Chart === 'undefined') return;
 
   const valueKey = agentTrendMetric === 'cost' ? 'cost_usd' : 'total_tokens';
   // Agent 名稱來自本機日誌，一律以 Map 查詢，避免與物件原型屬性碰撞
@@ -3010,32 +3032,53 @@ function renderAgentTrendChart(viewKey, breakdown) {
   const assistants = [...periodTotals.entries()]
     .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
     .map(([assistant]) => assistant);
+  const isBar = agentTrendShape === 'bar';
+  const showDayOnly = isMonthly && activeTab === 'monthly';
+  const total = [...periodTotals.values()].reduce((sum, value) => sum + value, 0);
   const datasets = assistants.map(assistant => {
     const color = getAgentColor(assistant);
+    let gradientArea, gradient;
     return {
-      label: getAssistantMeta(assistant).label,
+      label: `${getAssistantMeta(assistant).label} ${formatSharePercent(periodTotals.get(assistant), total)}`,
       data: bucketAgents.map(agents => agents.get(assistant) || 0),
-      backgroundColor: colorWithAlpha(color, 0.72),
       borderColor: color,
-      borderWidth: 1,
-      borderRadius: 3,
-      stack: 'agents',
-      barPercentage: 0.82,
-      categoryPercentage: 0.9,
+      pointBackgroundColor: color,
+      backgroundColor: ({ chart }) => {
+        const area = chart.chartArea;
+        if (!area || (isBar && assistant !== 'codex')) return color;
+        if (area !== gradientArea) {
+          gradientArea = area;
+          gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+          gradient.addColorStop(0, isBar ? '#729aff' : colorWithAlpha(color, 0.3));
+          gradient.addColorStop(1, isBar ? '#835af2' : colorWithAlpha(color, 0.01));
+        }
+        return gradient;
+      },
+      ...(isBar ? {
+        borderRadius: 4,
+        maxBarThickness: 40,
+      } : {
+        fill: true,
+        borderWidth: 2.5,
+        cubicInterpolationMode: 'monotone',
+        pointRadius: buckets.length === 1 ? 4 : 0,
+        pointHoverRadius: 4,
+      }),
     };
   });
+  const axisTokens = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
   const labels = buckets.map(bucket => (
     isMonthly ? String(bucket.date || '').substring(5) : String(bucket.month || '')
   ));
 
   agentTrendCharts.get(viewKey)?.destroy();
   const chart = new Chart(canvas, {
-    type: 'bar',
+    type: agentTrendShape,
     data: { labels, datasets },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
+      animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 240 },
       interaction: { mode: 'index', intersect: false },
       onClick: (event, elements) => {
         const index = elements?.[0]?.index;
@@ -3053,9 +3096,14 @@ function renderAgentTrendChart(viewKey, breakdown) {
       plugins: {
         legend: {
           position: 'top',
+          align: 'end',
           labels: {
             color: '#94a3b8',
-            boxWidth: 12,
+            usePointStyle: true,
+            pointStyle: 'circle',
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 12,
             font: { family: chartFontFamily, size: 12 },
           },
         },
@@ -3081,31 +3129,35 @@ function renderAgentTrendChart(viewKey, breakdown) {
       },
       scales: {
         x: {
-          stacked: true,
+          stacked: isBar,
+          border: { display: false },
           grid: { display: false },
-          ticks: { color: '#94a3b8', font: { size: 11 } },
+          ticks: {
+            maxTicksLimit: 9,
+            maxRotation: 0,
+            font: { size: 11 },
+            callback: index => showDayOnly
+              ? String(Number(labels[index].slice(-2))) : labels[index],
+          },
         },
         y: {
-          stacked: true,
+          position: 'right',
+          stacked: isBar,
+          border: { display: false, dash: [3, 3] },
           beginAtZero: true,
           grid: { color: 'rgba(255, 255, 255, 0.04)' },
           ticks: {
-            color: '#94a3b8',
+            maxTicksLimit: 6,
+            padding: 8,
             font: { size: 11 },
-            callback: value => (agentTrendMetric === 'cost' ? formatCompactCost(value) : formatToken(value)),
-          },
-          title: {
-            display: true,
-            text: t(agentTrendMetric === 'cost' ? 'col_cost' : 'col_total'),
-            color: '#94a3b8',
-            font: { size: 11 },
+            callback: value => (agentTrendMetric === 'cost' ? formatCompactCost(value) : axisTokens.format(value)),
           },
         },
       },
     },
   });
   agentTrendCharts.set(viewKey, chart);
-  updateChartsTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+  updateChartsTheme(document.documentElement.dataset.theme);
 }
 
 // =========================================================================
@@ -3171,13 +3223,13 @@ function renderDashboard(data) {
   const reasoningTokens = summary.total_reasoning_tokens || 0;
 
   if (!isMulti) {
-    document.getElementById('stat-total-tokens').textContent = formatToken(summary.total_tokens);
+    document.getElementById('stat-total-tokens').textContent = formatNumber(summary.total_tokens);
     document.getElementById('stat-input-tokens').textContent = formatToken(inputTokens);
     document.getElementById('stat-cache-read-tokens').textContent = formatToken(cacheReadTokens);
     document.getElementById('stat-output-tokens').textContent = formatToken(summary.total_output_tokens);
     document.getElementById('stat-total-cost').textContent = formatCost(summary.total_cost_usd || 0);
   } else {
-    renderMetricValue('stat-total-tokens', s => s.total_tokens, formatToken, sessions, activeAgents);
+    renderMetricValue('stat-total-tokens', s => s.total_tokens, formatNumber, sessions, activeAgents);
     renderMetricValue('stat-input-tokens', s => s.total_input_tokens || 0, formatToken, sessions, activeAgents);
     renderMetricValue('stat-cache-read-tokens', s => s.total_cache_read_tokens || 0, formatToken, sessions, activeAgents);
     renderMetricValue('stat-output-tokens', s => s.total_output_tokens, formatToken, sessions, activeAgents);
@@ -3252,7 +3304,7 @@ function renderDashboard(data) {
   }
 
   // 4. 合併全部 Agent 時的用量分佈
-  renderAgentShareSection('daily', buildAgentShareRowsFromSessions(sessions));
+  renderUsageOverview('daily', buildAgentShareRowsFromSessions(sessions), summary);
 
   // 5. 繪製 Token 圖表
   renderChart(dailyViewData);
@@ -4066,7 +4118,7 @@ function renderTokenCandlestickChart(data) {
   applyDailyChartViewport(tokenChartInstance, viewport, candles, trendMetrics.values);
   updateDailyChartNavigator(candles, viewport);
 
-  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const currentTheme = document.documentElement.dataset.theme;
   updateChartsTheme(currentTheme);
 }
 
@@ -4288,7 +4340,7 @@ function renderSessionTrendChart(sessions) {
   tokenChartInstance.$trendSessions = displaySessions;
 
   // 根據當前主題更新圖表樣式
-  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const currentTheme = document.documentElement.dataset.theme;
   updateChartsTheme(currentTheme);
 }
 
@@ -5970,13 +6022,13 @@ function renderYearlyDashboard(data) {
     const sessionsEl = document.getElementById('yearly-stat-sessions');
     const totalCostEl = document.getElementById('yearly-stat-total-cost');
 
-    if (totalTokensEl) totalTokensEl.textContent = formatToken(summary.total_tokens);
+    if (totalTokensEl) totalTokensEl.textContent = formatNumber(summary.total_tokens);
     if (inputTokensEl) inputTokensEl.textContent = formatToken(yearlyInputTokens);
     if (outputTokensEl) outputTokensEl.textContent = formatToken(summary.total_output_tokens);
     if (sessionsEl) sessionsEl.textContent = summary.total_sessions;
     if (totalCostEl) totalCostEl.textContent = formatCost(summary.total_cost_usd || 0);
   } else {
-    renderYearlyMetricValue('yearly-stat-total-tokens', a => a.total_tokens, formatToken, agent_breakdown, activeAgents);
+    renderYearlyMetricValue('yearly-stat-total-tokens', a => a.total_tokens, formatNumber, agent_breakdown, activeAgents);
     renderYearlyMetricValue('yearly-stat-input-tokens', a => a.total_input_tokens || 0, formatToken, agent_breakdown, activeAgents);
     renderYearlyMetricValue('yearly-stat-output-tokens', a => a.total_output_tokens, formatToken, agent_breakdown, activeAgents);
     renderYearlyMetricValue('yearly-stat-total-cost', a => a.total_cost_usd, formatCost, agent_breakdown, activeAgents);
@@ -6033,7 +6085,7 @@ function renderYearlyDashboard(data) {
   renderYearlyChart(monthly_breakdown);
 
   // 3-1. 合併全部 Agent 時的用量分佈與依 Agent 堆疊的每月趨勢
-  renderAgentShareSection('yearly', buildAgentShareRowsFromBreakdown(agent_breakdown));
+  renderUsageOverview('yearly', buildAgentShareRowsFromBreakdown(agent_breakdown), summary);
   renderAgentTrendChart('yearly', monthly_breakdown);
 
   // 4. 渲染最常活動專案列表
@@ -6238,7 +6290,7 @@ function renderYearlyChart(monthlyBreakdown) {
     }
   });
 
-  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const currentTheme = document.documentElement.dataset.theme;
   updateChartsTheme(currentTheme);
 }
 
@@ -6708,7 +6760,6 @@ let rangeRequestSeq = 0;
 let rangeInFlightTarget = null;
 
 const MONTHLY_RANGE_LABEL_KEYS = {
-  monthly_tokens_label: 'range_tokens_label',
   monthly_input_label: 'range_input_label',
   monthly_cache_input_label: 'range_cache_input_label',
   monthly_output_label: 'range_output_label',
@@ -6810,6 +6861,12 @@ function initRangeControls() {
       loadRangeData();
     });
   };
+  document.getElementById('tab-btn-week').addEventListener('click', () => {
+    setRangeInputs(getRecentWeeksRange(1));
+    if (activeTab === 'range') loadRangeData();
+    else switchTab('range');
+  });
+  updatePeriodButtons();
   bindPreset('btn-range-this-week', () => getIsoWeekRange(0));
   bindPreset('btn-range-last-week', () => getIsoWeekRange(-1));
   bindPreset('btn-range-last-2w', () => getRecentWeeksRange(2));
@@ -6861,7 +6918,7 @@ async function loadRangeData(assistant = currentAssistant) {
   showViewLoading(dimView);
   let updated = false;
   try {
-    setTitleMarkup('sync', escapeHtml(label));
+    setTitleMarkup('sync', label);
 
     const res = await fetch(`/api/${resolvedAssistant}/range/${start}/${end}`);
     if (!isCurrent()) return false;
@@ -6943,7 +7000,7 @@ function renderMonthlyDashboard(data) {
   const { year_month, summary, daily_breakdown, models, projects, agent_breakdown } = data;
 
   // 1. 更新標題
-  setTitleMarkup('calendar', escapeHtml(year_month));
+  setTitleMarkup('calendar', year_month);
 
   // 2. 更新指標卡片
   const activeAgents = getActiveAgents();
@@ -6951,13 +7008,13 @@ function renderMonthlyDashboard(data) {
   const monthlyInputTokens = summary.total_input_tokens || 0;
 
   if (!isMulti) {
-    document.getElementById('monthly-stat-total-tokens').textContent = formatToken(summary.total_tokens);
+    document.getElementById('monthly-stat-total-tokens').textContent = formatNumber(summary.total_tokens);
     document.getElementById('monthly-stat-input-tokens').textContent = formatToken(monthlyInputTokens);
     document.getElementById('monthly-stat-cache-input-tokens').textContent = formatToken(summary.total_cache_read_tokens || 0);
     document.getElementById('monthly-stat-output-tokens').textContent = formatToken(summary.total_output_tokens);
     document.getElementById('monthly-stat-total-cost').textContent = formatCost(summary.total_cost_usd || 0);
   } else {
-    renderMonthlyMetricValue('monthly-stat-total-tokens', a => a.total_tokens, formatToken, agent_breakdown, activeAgents);
+    renderMonthlyMetricValue('monthly-stat-total-tokens', a => a.total_tokens, formatNumber, agent_breakdown, activeAgents);
     renderMonthlyMetricValue('monthly-stat-input-tokens', a => a.total_input_tokens || 0, formatToken, agent_breakdown, activeAgents);
     renderMonthlyMetricValue('monthly-stat-cache-input-tokens', a => a.total_cache_read_tokens || 0, formatToken, agent_breakdown, activeAgents);
     renderMonthlyMetricValue('monthly-stat-output-tokens', a => a.total_output_tokens, formatToken, agent_breakdown, activeAgents);
@@ -6996,7 +7053,7 @@ function renderMonthlyDashboard(data) {
   renderMonthlyChart(daily_breakdown);
 
   // 3-1. 合併全部 Agent 時的用量分佈與依 Agent 堆疊的每日趨勢
-  renderAgentShareSection('monthly', buildAgentShareRowsFromBreakdown(agent_breakdown));
+  renderUsageOverview('monthly', buildAgentShareRowsFromBreakdown(agent_breakdown), summary);
   renderAgentTrendChart('monthly', daily_breakdown);
 
   // 4. 渲染最常活動專案列表
@@ -7179,7 +7236,7 @@ function renderMonthlyChart(dailyBreakdown) {
   });
 
   // 根據當前主題更新圖表樣式
-  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const currentTheme = document.documentElement.dataset.theme;
   updateChartsTheme(currentTheme);
 }
 
@@ -7418,14 +7475,12 @@ function showNotification(message, type = 'info') {
 // 主題切換 (Light / Dark Theme Toggle)
 // =========================================================================
 function initThemeToggle() {
-  const savedTheme = localStorage.getItem('theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  updateThemeButton(savedTheme);
+  updateThemeButton(document.documentElement.dataset.theme);
 
   const themeBtn = document.getElementById('theme-toggle-btn');
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      const currentTheme = document.documentElement.dataset.theme;
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', newTheme);
       localStorage.setItem('theme', newTheme);
@@ -7443,14 +7498,7 @@ function updateThemeButton(theme) {
     const isDark = theme === 'dark';
     const title = isDark ? t('theme_toggle_title_dark') : t('theme_toggle_title_light');
     const modeClass = isDark ? 'icon-theme-sun' : 'icon-theme-moon';
-    const iconContainer = document.getElementById('theme-toggle-icon');
-    const labelEl = document.getElementById('theme-toggle-label');
-    if (iconContainer && labelEl) {
-      iconContainer.innerHTML = iconMarkup('theme', modeClass);
-      labelEl.textContent = title;
-    } else {
-      themeBtn.innerHTML = iconMarkup('theme', modeClass);
-    }
+    themeBtn.innerHTML = iconMarkup('theme', modeClass);
     themeBtn.title = title;
     themeBtn.setAttribute('aria-label', title);
     themeBtn.setAttribute('aria-pressed', String(!isDark));
@@ -7461,7 +7509,7 @@ function updateChartsTheme(theme) {
   const isLight = theme === 'light';
   const textColor = isLight ? '#1e293b' : '#f3f4f6';
   const mutedColor = isLight ? '#64748b' : '#9ca3af';
-  const gridColor = isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+  const gridColor = isLight ? 'rgba(40, 51, 105, 0.13)' : 'rgba(225, 225, 255, 0.13)';
   const tooltipBg = isLight ? 'rgba(255, 255, 255, 0.95)' : 'rgba(15, 18, 29, 0.95)';
   const tooltipBorder = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.1)';
 
