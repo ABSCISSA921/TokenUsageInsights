@@ -1,5 +1,5 @@
 import i18n from './i18n.js?v=44';
-import { initEnvironmentPanel } from './environments.js?v=1';
+import { initEnvironmentPanel } from './environments.js?v=2';
 import {
   aggregateDailyTokenCandles,
   calculateCandleViewport,
@@ -7,9 +7,10 @@ import {
   calculateMovingAverageTrend,
   calculateMovingAverageViewportTrend,
   formatChartCostLabel,
+  formatToken,
   getChartDataPointX,
   layoutSessionTrendCostLabels,
-} from './chart-utils.js?v=17';
+} from './chart-utils.js?v=18';
 import {
   buildSessionParentIndex,
   compareSessionRows,
@@ -869,7 +870,7 @@ async function loadAppVersion() {
 
 document.addEventListener('DOMContentLoaded', () => {
   if (document.documentElement.hasAttribute('data-environments')) {
-    environments = initEnvironmentPanel({ t, formatNumber, formatSharePercent, getActiveViewContainer });
+    environments = initEnvironmentPanel({ t, setTokenCount, formatSharePercent, getActiveViewContainer });
   }
   void loadAppVersion();
   initApp();
@@ -3066,7 +3067,6 @@ function renderAgentTrendChart(viewKey, breakdown) {
       }),
     };
   });
-  const axisTokens = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
   const labels = buckets.map(bucket => (
     isMonthly ? String(bucket.date || '').substring(5) : String(bucket.month || '')
   ));
@@ -3150,7 +3150,7 @@ function renderAgentTrendChart(viewKey, breakdown) {
             maxTicksLimit: 6,
             padding: 8,
             font: { size: 11 },
-            callback: value => (agentTrendMetric === 'cost' ? formatCompactCost(value) : axisTokens.format(value)),
+            callback: value => (agentTrendMetric === 'cost' ? formatCompactCost(value) : formatToken(value)),
           },
         },
       },
@@ -3223,13 +3223,13 @@ function renderDashboard(data) {
   const reasoningTokens = summary.total_reasoning_tokens || 0;
 
   if (!isMulti) {
-    document.getElementById('stat-total-tokens').textContent = formatNumber(summary.total_tokens);
+    setTokenCount(document.getElementById('stat-total-tokens'), summary.total_tokens);
     document.getElementById('stat-input-tokens').textContent = formatToken(inputTokens);
     document.getElementById('stat-cache-read-tokens').textContent = formatToken(cacheReadTokens);
     document.getElementById('stat-output-tokens').textContent = formatToken(summary.total_output_tokens);
     document.getElementById('stat-total-cost').textContent = formatCost(summary.total_cost_usd || 0);
   } else {
-    renderMetricValue('stat-total-tokens', s => s.total_tokens, formatNumber, sessions, activeAgents);
+    renderMetricValue('stat-total-tokens', s => s.total_tokens, formatToken, sessions, activeAgents);
     renderMetricValue('stat-input-tokens', s => s.total_input_tokens || 0, formatToken, sessions, activeAgents);
     renderMetricValue('stat-cache-read-tokens', s => s.total_cache_read_tokens || 0, formatToken, sessions, activeAgents);
     renderMetricValue('stat-output-tokens', s => s.total_output_tokens, formatToken, sessions, activeAgents);
@@ -5723,29 +5723,9 @@ function formatHumanBytes(bytes) {
   return `${formatted} ${units[unitIndex]}`;
 }
 
-function formatToken(num) {
-  if (num === null || num === undefined) return '-';
-  const n = Number(num);
-  if (isNaN(n)) return '-';
-  const thousand = 1000;
-  const million = 1000000;
-  const billion = 1000000000;
-  const billionThreshold = 1024 * million;
-  const formatCompactValue = (value) => {
-    const rounded = Number(value.toFixed(1));
-    return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(1);
-  };
-
-  if (n > billionThreshold) {
-    return `${(n / billion).toFixed(2)}b`;
-  }
-  if (n >= million) {
-    return `${formatCompactValue(n / million)}m`;
-  }
-  if (n >= thousand) {
-    return `${formatCompactValue(n / thousand)}k`;
-  }
-  return n.toString();
+function setTokenCount(element, count) {
+  element.textContent = formatToken(count);
+  element.title = formatNumber(count);
 }
 
 function calculatePercentage(part, total) {
@@ -6022,13 +6002,13 @@ function renderYearlyDashboard(data) {
     const sessionsEl = document.getElementById('yearly-stat-sessions');
     const totalCostEl = document.getElementById('yearly-stat-total-cost');
 
-    if (totalTokensEl) totalTokensEl.textContent = formatNumber(summary.total_tokens);
+    if (totalTokensEl) setTokenCount(totalTokensEl, summary.total_tokens);
     if (inputTokensEl) inputTokensEl.textContent = formatToken(yearlyInputTokens);
     if (outputTokensEl) outputTokensEl.textContent = formatToken(summary.total_output_tokens);
     if (sessionsEl) sessionsEl.textContent = summary.total_sessions;
     if (totalCostEl) totalCostEl.textContent = formatCost(summary.total_cost_usd || 0);
   } else {
-    renderYearlyMetricValue('yearly-stat-total-tokens', a => a.total_tokens, formatNumber, agent_breakdown, activeAgents);
+    renderYearlyMetricValue('yearly-stat-total-tokens', a => a.total_tokens, formatToken, agent_breakdown, activeAgents);
     renderYearlyMetricValue('yearly-stat-input-tokens', a => a.total_input_tokens || 0, formatToken, agent_breakdown, activeAgents);
     renderYearlyMetricValue('yearly-stat-output-tokens', a => a.total_output_tokens, formatToken, agent_breakdown, activeAgents);
     renderYearlyMetricValue('yearly-stat-total-cost', a => a.total_cost_usd, formatCost, agent_breakdown, activeAgents);
@@ -7008,13 +6988,13 @@ function renderMonthlyDashboard(data) {
   const monthlyInputTokens = summary.total_input_tokens || 0;
 
   if (!isMulti) {
-    document.getElementById('monthly-stat-total-tokens').textContent = formatNumber(summary.total_tokens);
+    setTokenCount(document.getElementById('monthly-stat-total-tokens'), summary.total_tokens);
     document.getElementById('monthly-stat-input-tokens').textContent = formatToken(monthlyInputTokens);
     document.getElementById('monthly-stat-cache-input-tokens').textContent = formatToken(summary.total_cache_read_tokens || 0);
     document.getElementById('monthly-stat-output-tokens').textContent = formatToken(summary.total_output_tokens);
     document.getElementById('monthly-stat-total-cost').textContent = formatCost(summary.total_cost_usd || 0);
   } else {
-    renderMonthlyMetricValue('monthly-stat-total-tokens', a => a.total_tokens, formatNumber, agent_breakdown, activeAgents);
+    renderMonthlyMetricValue('monthly-stat-total-tokens', a => a.total_tokens, formatToken, agent_breakdown, activeAgents);
     renderMonthlyMetricValue('monthly-stat-input-tokens', a => a.total_input_tokens || 0, formatToken, agent_breakdown, activeAgents);
     renderMonthlyMetricValue('monthly-stat-cache-input-tokens', a => a.total_cache_read_tokens || 0, formatToken, agent_breakdown, activeAgents);
     renderMonthlyMetricValue('monthly-stat-output-tokens', a => a.total_output_tokens, formatToken, agent_breakdown, activeAgents);

@@ -29,7 +29,7 @@ export function summarizeEnvironments(sources, { agent, date, start, end, histor
   return { rows: rows.sort((a, b) => b.total - a.total), idle, sum };
 }
 
-export function initEnvironmentPanel({ t, formatNumber, formatSharePercent, getActiveViewContainer }) {
+export function initEnvironmentPanel({ t, setTokenCount, formatSharePercent, getActiveViewContainer }) {
   const panel = document.getElementById('environments');
   const find = selector => panel.querySelector(selector);
   const empty = document.getElementById('empty-state-container');
@@ -93,7 +93,7 @@ export function initEnvironmentPanel({ t, formatNumber, formatSharePercent, getA
           name.append(issue);
         }
       }
-      item.querySelector('.env-tokens').textContent = formatNumber(row.total);
+      setTokenCount(item.querySelector('.env-tokens'), row.total);
       item.querySelector('.env-share').textContent = formatSharePercent(row.total, sum.total);
       const detail = item.querySelector('dl');
       function addMetric(label, count) {
@@ -101,7 +101,7 @@ export function initEnvironmentPanel({ t, formatNumber, formatSharePercent, getA
         const term = document.createElement('dt');
         const value = document.createElement('dd');
         term.textContent = label;
-        value.textContent = formatNumber(count);
+        setTokenCount(value, count);
         cell.append(term, value);
         detail.append(cell);
       }

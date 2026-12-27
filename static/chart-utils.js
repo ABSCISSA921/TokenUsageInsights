@@ -335,6 +335,18 @@ export function aggregateDailyTokenCandles(
   return buckets;
 }
 
+// Keep K, M and B consistent when the dashboard language changes.
+const compactTokens = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 2,
+});
+
+export function formatToken(value) {
+  if (value == null) return '-';
+  const tokens = Number(value);
+  return Number.isFinite(tokens) ? compactTokens.format(tokens) : '-';
+}
+
 export function formatChartCostLabel(cost) {
   const value = Math.max(0, Number(cost) || 0);
   if (value === 0) return '$0';

@@ -4,8 +4,28 @@ import test from 'node:test';
 import {
   aggregateDailyTokenCandles,
   formatChartCostLabel,
+  formatToken,
   layoutSessionTrendCostLabels,
 } from '../static/chart-utils.js';
+
+test('formatToken uses decimal K, M and B in every dashboard language', () => {
+  assert.equal(formatToken(0), '0');
+  assert.equal(formatToken(999), '999');
+  assert.equal(formatToken(1_000), '1K');
+  assert.equal(formatToken(1_000_000), '1M');
+  assert.equal(formatToken(133_268_548), '133.27M');
+  assert.equal(formatToken(1_000_000_000), '1B');
+  assert.equal(formatToken(1_024_000_000), '1.02B');
+  assert.equal(formatToken(8_229_756_110), '8.23B');
+});
+
+test('formatToken trims insignificant zeros and distinguishes missing counts from zero', () => {
+  assert.equal(formatToken('116100000'), '116.1M');
+  assert.equal(formatToken(-5_900_000), '-5.9M');
+  for (const value of [null, undefined, NaN, Infinity, 'invalid']) {
+    assert.equal(formatToken(value), '-');
+  }
+});
 
 test('formatChartCostLabel formats zero, sub-cent, and standard dollar amounts consistently', () => {
   assert.equal(formatChartCostLabel(0), '$0');
