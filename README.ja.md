@@ -284,7 +284,7 @@ $env:VSCODE_USER_DATA_DIR = "C:\path\to\vscode-user-data"; & "$HOME\bin\token-us
 ~/.codex/archived_sessions
 ```
 
-どちらのディレクトリでも `.jsonl` と Zstandard 圧縮された `.jsonl.zst` を直接読み込めます。同じ rollout が両方の形式で存在する場合は、非圧縮ファイルを優先し、使用量を一度だけ集計します。
+どちらのディレクトリでも `.jsonl` と Zstandard 圧縮された `.jsonl.zst` を直接読み込めます。同じ rollout が複数ある場合は、有効なターン数が最も多いものだけを集計します。同数の場合は、最後まで読み取れる非圧縮ファイルを優先します。タイムラインと検索には、同じ Session の各区間がすべて含まれます。
 
 使用方法：
 
@@ -887,14 +887,14 @@ token-usage-insights update --check
 # 最新バージョンへの自動更新（--force、--target-version にも対応）
 token-usage-insights update
 token-usage-insights update --force
-token-usage-insights update --target-version v1.11.1
+token-usage-insights update --target-version v1.11.2
 ```
 
 環境変数でバージョンとインストール先を指定できます（すべて任意）：
 
 | 変数 | 対応プラットフォーム | 説明 |
 | --- | --- | --- |
-| `TOKEN_USAGE_INSIGHTS_VERSION` | Linux / macOS / Windows | `v1.11.1` のようなインストール対象の Release tag。デフォルトは `latest` |
+| `TOKEN_USAGE_INSIGHTS_VERSION` | Linux / macOS / Windows | `v1.11.2` のようなインストール対象の Release tag。デフォルトは `latest` |
 | `TOKEN_USAGE_INSIGHTS_INSTALL_DIR` | Linux / macOS | `install.sh` に渡すインストールディレクトリ |
 | `TOKEN_USAGE_INSIGHTS_BIN_DIR` | Linux / macOS | `install.sh` に渡す実行ファイルリンクディレクトリ |
 

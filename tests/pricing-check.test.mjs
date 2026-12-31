@@ -179,6 +179,56 @@ test('parseGeminiProvider 支援 Markdoc tabs/table 與跨行促銷價', () => {
   assert.equal(carbon.cached.after, 0.2);
 });
 
+test('Gemini 新版文件只讀 Standard 的 HTML 表格，移除標題錨點並保留跨行價格', () => {
+  const entries = parseGeminiProvider(`## Gemini Helium {#gemini-helium}
+
+Standard
+
+<table>
+<tr><th>Input price</th><th>Free</th><th>$1.50</th></tr>
+<tr><td>Output price (including thinking tokens)</td><td>Free</td><td>$7.50</td></tr>
+<tr><td>Context caching price</td><td>Free</td><td>
+$0.075
+Implicit caching only.
+</td></tr>
+</table>
+
+Batch
+
+<table>
+<tr><td>Input price</td><td>-</td><td>$0.75</td></tr>
+<tr><td>Output price</td><td>-</td><td>$3.75</td></tr>
+</table>
+
+## Gemini 3.8 Flash {#gemini-3.8-flash}
+
+Standard
+
+<table>
+<tr><th>Input price</th><th>Free</th><th>$0.75 through December 31, 2026.
+$1.50 starting January 1, 2027.</th></tr>
+<tr><td>Output price</td><td>Free</td><td>$7.50</td></tr>
+</table>`);
+  const helium = entries.get('gemini helium');
+  assert.equal(helium.name, 'Gemini Helium');
+  assert.equal(helium.input.now, 1.5);
+  assert.equal(helium.cached.now, 0.075);
+  assert.equal(helium.output.now, 7.5);
+  assert.equal(entries.get('gemini 3.8 flash').input.after, 1.5);
+});
+
+test('Gemini 的 Standard 表格不完整時不採用下一張表的價格', () => {
+  const md = `## Gemini Helium {#gemini-helium}
+Standard
+<table>
+<tr><th>Input price</th><th>Free</th><th>$1.50</th></tr>
+Batch
+<table>
+<tr><td>Output price</td><td>-</td><td>$3.75</td></tr>
+</table>`;
+  assert.throws(() => parseGeminiProvider(md), /Gemini Helium.*Standard/);
+});
+
 test('officialKey 正確剝除巢狀括號備註', async () => {
   const { officialKey } = await import('../scripts/pricing-check.mjs');
   assert.equal(
@@ -450,6 +500,41 @@ Orchestrator (Carbon),Google AI,1M Tokens,4.00,0.20,20.00,N/A
   assert.deepEqual(result.mismatches, []);
 });
 
+test('Antigravity 省略版本號時仍核對 Neon 新舊名稱、思考層級及 Orchestrator', () => {
+  const models = `## Reasoning model
+| Model | Plan |
+| --- | --- |
+| ![](/icon.png)[Gemini Neon](/neon) | Pro |
+| Gemini Argon | Enterprise |
+| Orchestrator | Pro |
+
+## Orchestrator
+| Role | Responsibilities | Supported models |
+| --- | --- | --- |
+| **Orchestrator Model** (planner) | Plans | [**Gemini Neon**](#gemini-neon) (default), **Gemini Argon** _(Enterprise only)_ |
+`;
+  const prices = `## Gemini Neon {#gemini-4-neon}
+### Standard
+| | Free | Paid |
+| --- | --- | --- |
+| Input price | - | $3.00 |
+| Context caching price | - | $0.15 |
+| Output price | - | $15.00 |
+`;
+  const entries = parseAntigravityProvider(models, prices, { unpricedModels: ['Gemini 4 Argon'] });
+  const csv = parseCsv(`h,h,h,h,h,h,h
+Gemini 4 Neon,Google AI,1M Tokens,3.00,0.15,15.00,N/A
+Gemini Neon (High),Google AI,1M Tokens,3.00,0.10,15.00,N/A
+Orchestrator (Neon),Google AI,1M Tokens,3.00,0.15,15.00,N/A
+`);
+  const result = compareProvider(csv, entries);
+  assert.equal(entries.get('orchestrator neon').input.now, 3);
+  assert.equal(entries.get(csvKey('Gemini 4 Neon')).name, 'Gemini Neon');
+  assert.deepEqual(result.missing, ['Gemini Argon', 'Orchestrator (Argon)']);
+  assert.deepEqual(result.mismatches.map(m => m.model), ['Gemini Neon (High)']);
+  assert.notEqual(csvKey('Gemini 5 Neon'), csvKey('Gemini Neon'));
+});
+
 test('parseAntigravityProvider 對未列於 unpricedModels 的一般 Google AI 模型缺價時拋錯', () => {
   const modelsMd = `## Reasoning model
 | Model | Plan |
@@ -550,6 +635,27 @@ test('parseTieredTable 讀取短／長上下文欄位並略過舊格式列', () 
   assert.equal(standard.get('gpt-5.2-pro').short.cached, null);
   assert.equal(standard.has('gpt-5.5'), false);
   assert.equal(parseTieredTable(openaiTieredMd, '### Batch pricing data').get('gpt-6.2-astra').long.output, 30);
+});
+
+test('GPT-5.6 Sol 文件以大於符號標示長上下文門檻，不能把等於或小於當成超過', () => {
+  assert.equal(parseContextThresholdK('- Prompts with >272K input tokens are priced at 2x input and 1.5x output.'), 272);
+  assert.equal(parseContextThresholdK('Prompts with > 272,000 input tokens'), 272);
+  assert.equal(parseContextThresholdK('For requests with > 200K input tokens, rates double.'), 200);
+  assert.equal(parseContextThresholdK('Prompts with >=272K input tokens'), null);
+  assert.equal(parseContextThresholdK('Prompts with <272K input tokens'), null);
+  assert.equal(parseContextThresholdK('Prompts with >272K output tokens'), null);
+  assert.equal(parseContextThresholdK('<strong>272K input tokens</strong>'), null);
+});
+
+test('Markdown 引用不會蓋過後面的長上下文計價門檻', () => {
+  const quote = '> 128K input tokens and 16K output tokens are used in this example.';
+  assert.equal(parseContextThresholdK(quote), null);
+  assert.equal(parseContextThresholdK(quote + '\n\nAbove 272,000 input tokens, long-context rates apply.'), 272);
+  assert.equal(parseContextThresholdK(quote + '\r\n\r\n- Prompts with >272K input tokens are priced at 2x input.'), 272);
+  assert.equal(parseContextThresholdK('  > 128K input tokens\n> 16K output tokens'), null);
+  assert.equal(parseContextThresholdK('>  \n128K input tokens'), null);
+  assert.equal(parseContextThresholdK('Prompts with\n> 128K input tokens'), null);
+  assert.equal(parseContextThresholdK('<span >128K input tokens</span>'), null);
 });
 
 test('parseContextThresholdK、formatPrice 與 openaiDisplayName', () => {

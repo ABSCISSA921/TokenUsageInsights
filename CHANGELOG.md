@@ -6,7 +6,29 @@
 
 ### 修正
 
-- 修正 Codex 將歷史紀錄壓縮為 `.jsonl.zst` 後首次同步漏算用量的問題。用量統計、對話時間軸與搜尋均可直接讀取壓縮檔，同一份紀錄的原檔和壓縮檔只計一次（#91）。
+- 補上 [Claude Opus 5.6、Opus 5.6 Fast 與 Sonnet 5.6](https://platform.claude.com/docs/en/about-claude/pricing) 的價格，避免誤用 Claude 5 的費率。快取讀取按各模式輸入單價的 5% 估算。
+- 校正 [GPT-5.6 Sol](https://developers.openai.com/api/docs/models/gpt-5.6-sol) 費率。輸入含快取讀取合計超過 272,000 個 Token 時，整筆請求套用長上下文費率。`gpt-5.6` 和專案原有的兩個 Daybreak Blue 別名沿用相同規則。每日定價檢查也能讀取官方文件的 `>272K` 寫法（[#88](https://github.com/doggy8088/TokenUsageInsights/issues/88)）。
+- 修正 `config.yaml` 的模型別名比對。同一模型有多個計價分段或部署時，`5.6-sol` 這類能唯一識別模型的簡稱仍可使用。
+- 修正 Codex 將歷史紀錄壓縮為 `.jsonl.zst` 後首次同步漏算用量的問題。同名副本只計一次，優先採用有效回合最多的版本。後補的壓縮檔不再被空白原檔遮蔽（#91、#93）。
+- 壓縮紀錄損毀或只剩已入帳回合的前段時，保留原有用量和搜尋索引。時間軸無法完整還原時會顯示提示。
+- 修正同一個 Codex 會話分成多份紀錄時，搜尋與時間軸只能看到其中一段、報表回合數偏低的問題。匯出保留各檔案的原始回合編號。
+
+### 資料影響
+
+- 重新查詢報表時，只有使用內建費率估算的紀錄會套用新費率。供應商回報的實際費用仍優先採用，`config.yaml` 的自訂單價也會保留。Token 用量不變，無須重新匯入或遷移資料庫。
+
+## [1.11.2] - 2026-12-31
+
+### 修正
+
+- 補上 [Gemini Helium](https://aistudio.google.com/docs/pricing#gemini-helium) 與 [Ollama Cloud 的 ergo](https://ollama.com/library/ergo) 費率，支援 `gemini-helium-high` 和 `ergo:cloud` 等名稱。[Gemini Neon](https://aistudio.google.com/docs/pricing#gemini-4-neon) 和舊名 `Gemini 4 Neon` 採用相同費率，修正 `Gemini Neon (High)` 等名稱找不到價格規則的問題。
+- 費用標準表保留單價的小數精度，例如 Helium 與 ergo 每百萬個快取輸入 Token 分別顯示為 0.075 與 0.033 美元。
+- 每日定價檢查支援 Google AI Studio 的 HTML 費率表，以及 [Antigravity](https://antigravity.google/docs/models/) 省略版本號的 Gemini 模型名稱。AI Studio 未列出 Argon 費率時，仍檢查價格表是否收錄 Argon 和對應的 Orchestrator。
+- 發布後若 npm 已列出新版本但壓縮檔尚未開放下載，npx 安裝驗證最多嘗試 20 次，成功即結束，不會重複發布套件。
+
+### 資料影響
+
+- 更新後重新查詢報表，先前因缺少價格規則而以零元計算的回合會納入預估費用。既有 Token 用量不變，無須重新匯入、遷移資料庫或調整環境變數。
 
 ## [1.11.1] - 2026-12-16
 
@@ -1353,7 +1375,8 @@
 - 修正行動版側邊欄遮擋、黑畫面、標題擠壓、圖表導覽索引與年度版面問題。
 - 修正並補齊多個 Gemini、Claude、GPT 與 GPT-OSS 模型的定價規則。
 
-[未發行]: https://github.com/doggy8088/TokenUsageInsights/compare/v1.11.1...HEAD
+[未發行]: https://github.com/doggy8088/TokenUsageInsights/compare/v1.11.2...HEAD
+[1.11.2]: https://github.com/doggy8088/TokenUsageInsights/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/doggy8088/TokenUsageInsights/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/doggy8088/TokenUsageInsights/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/doggy8088/TokenUsageInsights/compare/v1.9.0...v1.10.0

@@ -284,7 +284,7 @@ The dashboard scans these directories directly:
 ~/.codex/archived_sessions
 ```
 
-Both directories support plain `.jsonl` and Zstandard-compressed `.jsonl.zst` rollouts. The dashboard reads compressed files directly. When both forms exist, it prefers the plain file and counts the rollout once.
+The dashboard reads both `.jsonl` and Zstandard-compressed `.jsonl.zst` files directly from either directory. For copies of the same rollout, it counts the copy with the most valid turns once. A fully readable plain file wins a tie. The timeline and search include all distinct segments of a session.
 
 Usage:
 
@@ -887,14 +887,14 @@ token-usage-insights update --check
 # Self-update to the latest release (also supports --force and --target-version)
 token-usage-insights update
 token-usage-insights update --force
-token-usage-insights update --target-version v1.11.1
+token-usage-insights update --target-version v1.11.2
 ```
 
 Environment variables can control the version and installation paths (all optional):
 
 | Variable | Platforms | Description |
 | --- | --- | --- |
-| `TOKEN_USAGE_INSIGHTS_VERSION` | Linux / macOS / Windows | Release tag to install, such as `v1.11.1`; defaults to `latest` |
+| `TOKEN_USAGE_INSIGHTS_VERSION` | Linux / macOS / Windows | Release tag to install, such as `v1.11.2`; defaults to `latest` |
 | `TOKEN_USAGE_INSIGHTS_INSTALL_DIR` | Linux / macOS | Installation directory, passed to `install.sh` |
 | `TOKEN_USAGE_INSIGHTS_BIN_DIR` | Linux / macOS | Executable-link directory, passed to `install.sh` |
 

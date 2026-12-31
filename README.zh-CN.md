@@ -284,7 +284,7 @@ $env:VSCODE_USER_DATA_DIR = "C:\path\to\vscode-user-data"; & "$HOME\bin\token-us
 ~/.codex/archived_sessions
 ```
 
-这两个目录都支持 `.jsonl` 和 Zstandard 压缩的 `.jsonl.zst`。看板直接读取压缩文件。同一份 rollout 的两种格式同时存在时，优先读取原文件，用量只计算一次。
+看板可直接读取两个目录中的 `.jsonl` 和 Zstandard 压缩文件 `.jsonl.zst`。同一份 rollout 有多个副本时，只统计有效回合最多的一份。回合数相同时，优先使用能完整解析的原文件。时间线和搜索结果会包含同一会话的各个分段。
 
 使用方式：
 
@@ -886,14 +886,14 @@ token-usage-insights update --check
 # 原地自我更新至最新版本（亦支持 --force 强制覆盖、--target-version 指定版本）
 token-usage-insights update
 token-usage-insights update --force
-token-usage-insights update --target-version v1.11.1
+token-usage-insights update --target-version v1.11.2
 ```
 
 环境变量可控制版本与安装路径（均为可选）：
 
 | 变量 | 适用平台 | 说明 |
 | --- | --- | --- |
-| `TOKEN_USAGE_INSIGHTS_VERSION` | Linux / macOS / Windows | 指定要安装的 Release tag，例如 `v1.11.1`。默认 `latest` |
+| `TOKEN_USAGE_INSIGHTS_VERSION` | Linux / macOS / Windows | 指定要安装的 Release tag，例如 `v1.11.2`。默认 `latest` |
 | `TOKEN_USAGE_INSIGHTS_INSTALL_DIR` | Linux / macOS | 安装目录，会传递给 `install.sh` |
 | `TOKEN_USAGE_INSIGHTS_BIN_DIR` | Linux / macOS | 可执行文件链接目录，会传递给 `install.sh` |
 

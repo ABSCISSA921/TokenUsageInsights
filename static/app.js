@@ -1,4 +1,4 @@
-import i18n from './i18n.js?v=44';
+import i18n from './i18n.js?v=45';
 import { initEnvironmentPanel } from './environments.js?v=2';
 import {
   aggregateDailyTokenCandles,
@@ -5203,7 +5203,9 @@ async function openSessionTimeline(session, trigger = document.activeElement, op
       const reasonMessage = {
         no_events_yet: 'drawer_no_events_yet',
         file_missing: 'drawer_file_missing',
-        content_unavailable: 'drawer_content_unavailable',
+        content_unavailable: assistant === 'codex'
+          ? 'drawer_codex_content_unavailable'
+          : 'drawer_content_unavailable',
       }[error.reason];
       const message = reasonMessage
         ? t(reasonMessage)
@@ -7986,9 +7988,11 @@ function renderPricingModalTable() {
     return;
   }
 
-  // Unit prices can be fractions of a cent. Round only the final usage estimate.
+  // 單價可能小於一美分，保留費率精度，報表總額仍以美分顯示。
   const unitPrice = new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD', maximumFractionDigits: 8,
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 20,
   });
   pricingRules.forEach(r => {
     const tr = document.createElement('tr');
